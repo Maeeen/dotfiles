@@ -127,7 +127,7 @@ hl.config({
 	},
 
 	cursor = {
-		no_hardware_cursors = true,
+		no_hardware_cursors = false,
 		enable_hyprcursor = true,
 	},
 
@@ -135,6 +135,10 @@ hl.config({
 		force_default_wallpaper = -1, -- Set to 0 or 1 to disable the anime mascot wallpapers
 		disable_hyprland_logo = false, -- If true disables the random hyprland logo / anime girl background. :(
 		allow_session_lock_restore = true, -- Lets a new lock take over if the lock screen crashes
+	},
+
+	render = {
+		cm_auto_hdr = 0, -- Helium tags fullscreen as BT.2020/PQ even with force-color-profile=sRGB
 	},
 })
 
@@ -337,8 +341,16 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("qs -c bar ipc call brightness up || brightnessctl s 10%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("qs -c bar ipc call brightness down || brightnessctl s 10%-"), { locked = true, repeating = true })
+hl.bind(
+	"XF86MonBrightnessUp",
+	hl.dsp.exec_cmd("qs -c bar ipc call brightness up || brightnessctl s 10%+"),
+	{ locked = true, repeating = true }
+)
+hl.bind(
+	"XF86MonBrightnessDown",
+	hl.dsp.exec_cmd("qs -c bar ipc call brightness down || brightnessctl s 10%-"),
+	{ locked = true, repeating = true }
+)
 
 -- Media keys
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true }) -- the stupid key is called play, but it toggles
