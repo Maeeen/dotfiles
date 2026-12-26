@@ -6,7 +6,8 @@ import QtQuick
 import QtQuick.Layouts
 
 // Month grid with a dot for each calendar that has events on a day,
-// and the events of the selected day below it. Click the month name to go back to today.
+// and the events of the selected day below it. The first dot is
+// the note of the day (see DayNotes). Click the month name to go back to today.
 ColumnLayout {
     id: root
 
@@ -26,6 +27,7 @@ ColumnLayout {
         }, (_, i) => new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i))
     readonly property var occurrences: CalendarEvents.occurrences(days[0], nextDay(days[41]))
     readonly property var selectedEvents: eventsOn(selected)
+    readonly property var selectedNote: DayNotes.on(selected)
 
     spacing: 6
 
@@ -133,6 +135,8 @@ ColumnLayout {
                 Layout.preferredWidth: 1
                 implicitHeight: 36
 
+                readonly property var note: DayNotes.on(modelData)
+
                 Rectangle {
                     id: circle
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -170,6 +174,15 @@ ColumnLayout {
                     anchors.topMargin: 2
                     spacing: 3
 
+                    Rectangle {
+                        visible: !!cell.note?.color
+                        width: 4
+                        height: 4
+                        radius: 2
+                        color: cell.note?.color ?? "transparent"
+                        opacity: cell.inMonth ? 1 : 0.5
+                    }
+
                     Repeater {
                         model: cell.colors
 
@@ -200,6 +213,46 @@ ColumnLayout {
         color: Colors.panelText.secondary
         font.pointSize: Colors.panelText.fontSize - 1
         font.family: Colors.panelText.fontFamily
+    }
+
+    // Note of the selected day
+    RowLayout {
+        visible: root.selectedNote !== null
+        Layout.fillWidth: true
+        // Else the fillHeight of the line below makes the row take the free space of the panel
+        Layout.fillHeight: false
+        spacing: 8
+
+        Rectangle {
+            implicitWidth: 3
+            Layout.fillHeight: true
+            radius: 1.5
+            color: root.selectedNote?.color ?? Colors.panelText.secondary
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+
+            Text {
+                Layout.fillWidth: true
+                text: (root.selectedNote?.title ?? "") + (DayNotes.stale ? " (not up to date)" : "")
+                elide: Text.ElideRight
+                color: Colors.panelText.color
+                font.pointSize: Colors.panelText.fontSize - 1
+                font.family: Colors.panelText.fontFamily
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: root.selectedNote?.text ?? ""
+                wrapMode: Text.WordWrap
+                color: Colors.panelText.secondary
+                font.pointSize: Colors.panelText.fontSize - 2
+                font.family: Colors.panelText.fontFamily
+            }
+        }
     }
 
     Repeater {
